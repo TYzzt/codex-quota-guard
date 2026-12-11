@@ -1,0 +1,39 @@
+LICENSE
+  s_9a71dfce35a2fe::t_a6de32c2bbfa97 1-21
+tests/abi_smoke.py
+  s_9a71dfce35a2fe::t_a6de32c2bbfa97 1-118
+.github/workflows/build.yml
+  s_9a71dfce35a2fe::t_a6de32c2bbfa97 1-50
+README.md
+  s_9a71dfce35a2fe::t_a6de32c2bbfa97 1-67
+guard.go
+  s_9a71dfce35a2fe::t_853338f04f6c3a 1-452
+.gitignore
+  s_9a71dfce35a2fe::t_7cec550ee7bd28 1-6
+abi.go
+  s_9a71dfce35a2fe::t_d57914073f09e2 1-153
+config.example.yaml
+  s_9a71dfce35a2fe::t_7d72abbeac30d8 1-9
+go.mod
+  s_9a71dfce35a2fe::t_336b593005b3f6 1-5
+go.sum
+  s_9a71dfce35a2fe::t_f02d0b8ff31638 1-4
+guard_test.go
+  s_9a71dfce35a2fe::t_ef82fad495f81a 1-186
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "1eecc2f608d122512945d6fa955f7c776b68709d",
+  "prompts": {},
+  "sessions": {
+    "s_9a71dfce35a2fe": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a263a2-6dae-7b61-9d85-7c3b255fe4e7",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "zhaotao1 <zhaotao1@lenovo.com>"
+    }
+  }
+}
