@@ -1,0 +1,6 @@
+/build/
+*.so
+*.dll
+*.dylib
+*.h
+__pycache__/

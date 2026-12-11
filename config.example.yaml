@@ -1,0 +1,9 @@
+plugins:
+  enabled: true
+  dir: "/CLIProxyAPI/plugins"
+  configs:
+    codex-quota-guard:
+      enabled: true
+      five_hour_used_percent: 95
+      weekly_used_percent: 98
+      refresh_seconds: 15
