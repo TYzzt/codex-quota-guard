@@ -1,0 +1,16 @@
+.github/workflows/build.yml
+  h_0953b6dc91c7e5 23
+README.md
+  h_0953b6dc91c7e5 57
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "1a879b5dc5f91fe1ee9aacef8f69e2ef2c414aca",
+  "prompts": {},
+  "humans": {
+    "h_0953b6dc91c7e5": {
+      "author": "zhaotao1 <zhaotao1@lenovo.com>"
+    }
+  }
+}
