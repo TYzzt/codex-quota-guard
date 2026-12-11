@@ -54,7 +54,7 @@ Authenticate using the CPA management secret. `refresh=1` checks enabled Codex O
 go test -race ./...
 go vet ./...
 mkdir -p build
-go build -trimpath -buildmode=c-shared -o build/codex-quota-guard.so .
+go build -buildvcs=false -trimpath -buildmode=c-shared -o build/codex-quota-guard.so .
 python3 tests/abi_smoke.py build/codex-quota-guard.so
 ```
 

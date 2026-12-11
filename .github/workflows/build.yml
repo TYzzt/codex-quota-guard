@@ -20,7 +20,7 @@ jobs:
           docker run --rm -v "$PWD:/src" -w /src golang:1.26.10-bookworm sh -ec '
             go test -race ./...
             go vet ./...
-            go build -trimpath -buildmode=c-shared -o build/codex-quota-guard.so .
+            go build -buildvcs=false -trimpath -buildmode=c-shared -o build/codex-quota-guard.so .
           '
           python3 tests/abi_smoke.py build/codex-quota-guard.so
           cd build
