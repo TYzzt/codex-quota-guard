@@ -1,0 +1,21 @@
+README.md
+  s_c597e42dfc3603::t_9fe750a9f501d0 21,61
+.github/workflows/build.yml
+  s_c597e42dfc3603::t_9fe750a9f501d0 28-32,39-40,57
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "7e538ab3f07b805d0b07e5e5f1e21de8269a9299",
+  "prompts": {},
+  "sessions": {
+    "s_c597e42dfc3603": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2642b-9df3-7783-a172-bb4463d38ebf",
+        "model": "copilot/gpt-6.1-sol"
+      },
+      "human_author": "zhaotao1 <zhaotao1@lenovo.com>"
+    }
+  }
+}
