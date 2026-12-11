@@ -18,7 +18,7 @@ A small CLIProxyAPI C ABI plugin that protects the official Codex OAuth five-hou
 
 Linux amd64 releases target Debian 12 / glibc 2.36 or newer. For Alpine/musl or another architecture, build in a matching environment.
 
-1. Download `codex-quota-guard.so` and `SHA256SUMS` from this repository's Releases page. Verify with `sha256sum -c SHA256SUMS`.
+1. Download `codex-quota-guard_<version>_linux_amd64.zip` and `checksums.txt` from this repository's Releases page. Verify with `sha256sum --ignore-missing -c checksums.txt`, then extract the zip to obtain `codex-quota-guard.so`.
 2. Copy the `.so` into CPA's configured plugin directory. The filename must remain `codex-quota-guard.so`.
 3. Merge [config.example.yaml](config.example.yaml) into the existing CPA configuration; preserve other plugins and settings.
 4. Reload the configuration, or restart CPA if required by the installed version. Confirm this plugin is listed and enabled in CPAMC.
@@ -58,7 +58,7 @@ go build -buildvcs=false -trimpath -buildmode=c-shared -o build/codex-quota-guar
 python3 tests/abi_smoke.py build/codex-quota-guard.so
 ```
 
-Go 1.24+, a matching C compiler, and Python 3 for the ABI smoke test are required. The only Go dependency is `gopkg.in/yaml.v3`; minimal ABI payload types are defined locally rather than importing the entire CPA server. CI builds in `golang:1.26.10-bookworm` and publishes the binary and its SHA-256 checksum on version tags.
+Go 1.24+, a matching C compiler, and Python 3 for the ABI smoke test are required. The only Go dependency is `gopkg.in/yaml.v3`; minimal ABI payload types are defined locally rather than importing the entire CPA server. CI builds in `golang:1.26.10-bookworm` and publishes the binary, a store-compatible Linux amd64 zip, and their SHA-256 checksums on version tags.
 
 To remove the plugin, disable `plugins.configs.codex-quota-guard.enabled` and reload CPA. After the host unloads it, the `.so` may be removed. No credential-file cleanup is needed.
 
