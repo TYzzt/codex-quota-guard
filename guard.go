@@ -16,7 +16,7 @@ import (
 )
 
 const pluginID = "codex-quota-guard"
-const version = "0.1.0"
+const version = "0.1.1"
 const usageURL = "https://chatgpt.com/backend-api/wham/usage"
 
 type config struct {

@@ -5,41 +5,77 @@ on:
     branches: [main]
     tags: ['v*']
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
   build:
-    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: linux, arch: amd64, runner: ubuntu-24.04, ext: so}
+          - {os: linux, arch: arm64, runner: ubuntu-24.04-arm, ext: so}
+          - {os: darwin, arch: amd64, runner: macos-15-intel, ext: dylib}
+          - {os: darwin, arch: arm64, runner: macos-15, ext: dylib}
+          - {os: windows, arch: amd64, runner: ubuntu-24.04, ext: dll, triple: x86_64}
+          - {os: windows, arch: arm64, runner: ubuntu-24.04, ext: dll, triple: aarch64}
+    runs-on: ${{ matrix.runner }}
+    env:
+      LIB: codex-quota-guard.${{ matrix.ext }}
+      TARGET: ${{ matrix.os }}_${{ matrix.arch }}
     steps:
       - uses: actions/checkout@v4
-      - name: Test and build for Linux amd64 (Debian 12 / glibc 2.36)
+      - uses: actions/setup-go@v6
+        if: matrix.os != 'linux'
+        with:
+          go-version: '1.26.10'
+      - name: Install LLVM-MinGW for Windows
+        if: matrix.os == 'windows'
         run: |
-          mkdir -p build
-          docker run --rm -v "$PWD:/src" -w /src golang:1.26.10-bookworm sh -ec '
-            go test -race ./...
-            go vet ./...
-            go build -buildvcs=false -trimpath -buildmode=c-shared -o build/codex-quota-guard.so .
-          '
-          python3 tests/abi_smoke.py build/codex-quota-guard.so
-          cd build
-          sha256sum codex-quota-guard.so > SHA256SUMS
-          version=0.0.0
-          if [ "$GITHUB_REF_TYPE" = tag ]; then version="${GITHUB_REF_NAME#v}"; fi
-          archive="codex-quota-guard_${version}_linux_amd64.zip"
-          zip "$archive" codex-quota-guard.so
-          sha256sum "$archive" > checksums.txt
+          curl -fsSL --retry 3 https://github.com/mstorsjo/llvm-mingw/releases/download/20261202/llvm-mingw-20261202-ucrt-ubuntu-22.04-x86_64.tar.xz -o mingw.tar.xz
+          echo 'a6e2251b0e80035795726afe6b8f5be7c095826ff28434188ce18c4b82f0802b  mingw.tar.xz' | sha256sum -c -
+          mkdir mingw
+          tar -xf mingw.tar.xz --strip-components=1 -C mingw
+          echo "$PWD/mingw/bin" >> "$GITHUB_PATH"
+          echo "CC=${{ matrix.triple }}-w64-mingw32-clang" >> "$GITHUB_ENV"
+      - name: Build and test
+        env:
+          GOOS: ${{ matrix.os }}
+          GOARCH: ${{ matrix.arch }}
+          CGO_ENABLED: '1'
+        run: |
+          mkdir build
+          if [ "$GOOS" = linux ]; then
+            docker run --rm -v "$PWD:/src" -w /src -e GOOS -e GOARCH -e LIB golang:1.26.10-bookworm sh -ec '
+              go test -race ./...
+              go vet ./...
+              go build -buildvcs=false -trimpath -buildmode=c-shared -o "build/$LIB" .
+            '
+          else
+            go build -buildvcs=false -trimpath -buildmode=c-shared -o "build/$LIB" .
+          fi
+          if [ "$GOOS" = windows ]; then
+            ${{ matrix.triple }}-w64-mingw32-objdump -p "build/$LIB" > exports.txt
+            grep -w cliproxy_plugin_init exports.txt
+          else
+            python3 tests/abi_smoke.py "$PWD/build/$LIB"
+          fi
+      - name: Package library
+        run: |
+          version=$(sed -n 's/^const version = "\(.*\)"$/\1/p' guard.go)
+          test -n "$version"
+          if [ "$GITHUB_REF_TYPE" = tag ]; then test "$GITHUB_REF_NAME" = "v$version"; fi
+          zip -j "codex-quota-guard_${version}_$TARGET.zip" "build/$LIB"
       - uses: actions/upload-artifact@v4
         with:
-          name: codex-quota-guard-linux-amd64
-          path: |
-            build/codex-quota-guard.so
-            build/SHA256SUMS
-            build/*.zip
-            build/checksums.txt
+          name: codex-quota-guard-${{ env.TARGET }}
+          path: '*.zip'
+          if-no-files-found: error
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.ref_type == 'tag' && startsWith(github.ref, 'refs/tags/v')
     needs: build
     runs-on: ubuntu-24.04
     permissions:
@@ -47,11 +83,23 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: codex-quota-guard-linux-amd64
+          pattern: codex-quota-guard-*
+          merge-multiple: true
           path: build
-      - name: Publish release
+      - name: Verify and publish release
+        working-directory: build
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           RELEASE_TAG: ${{ github.ref_name }}
-        run: gh release create "$RELEASE_TAG" build/codex-quota-guard.so build/SHA256SUMS build/*.zip build/checksums.txt --title "$RELEASE_TAG" --generate-notes
+        run: |
+          for os in linux darwin windows; do
+            case "$os" in linux) ext=so;; darwin) ext=dylib;; windows) ext=dll;; esac
+            for arch in amd64 arm64; do
+              archive="codex-quota-guard_${RELEASE_TAG#v}_${os}_$arch.zip"
+              unzip -tq "$archive"
+              test "$(unzip -Z1 "$archive")" = "codex-quota-guard.$ext"
+            done
+          done
+          sha256sum *.zip > checksums.txt
+          gh release create "$RELEASE_TAG" *.zip checksums.txt --verify-tag --title "$RELEASE_TAG" --generate-notes

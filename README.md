@@ -1,6 +1,6 @@
 # Codex Quota Guard
 
-A small CLIProxyAPI C ABI plugin that protects the official Codex OAuth five-hour and weekly quotas. Compatible with CLIProxyAPI v8.1.18 (C ABI 1, RPC schema 12). This is a third-party plugin, not an OpenAI product.
+A small CLIProxyAPI C ABI plugin that protects the official Codex OAuth five-hour and weekly quotas. Tested with CLIProxyAPI v8.1.18 and v8.1.23. The plugin uses C ABI 1 and RPC schema 12. This is a third-party plugin, not an OpenAI product.
 
 ## Behavior
 
@@ -16,10 +16,10 @@ A small CLIProxyAPI C ABI plugin that protects the official Codex OAuth five-hou
 
 ## Install
 
-Linux amd64 releases target Debian 12 / glibc 2.36 or newer. For Alpine/musl or another architecture, build in a matching environment.
+Releases cover amd64 and arm64 on Linux, macOS, and Windows. Linux builds target Debian 12 / glibc 2.36 or newer. For Alpine/musl, build in a matching environment.
 
-1. Download `codex-quota-guard_<version>_linux_amd64.zip` and `checksums.txt` from this repository's Releases page. Verify with `sha256sum --ignore-missing -c checksums.txt`, then extract the zip to obtain `codex-quota-guard.so`.
-2. Copy the `.so` into CPA's configured plugin directory. The filename must remain `codex-quota-guard.so`.
+1. Download `codex-quota-guard_<version>_<os>_<arch>.zip` and `checksums.txt` from this repository's Releases page. Choose `linux`, `darwin` (macOS), or `windows` and the architecture of the CPA process. Verify the archive SHA-256 against the manifest using `sha256sum` (Linux), `shasum -a 256` (macOS), or `Get-FileHash -Algorithm SHA256` (PowerShell).
+2. Extract the library into CPA's configured plugin directory. Keep its original name (`codex-quota-guard.so`, `codex-quota-guard.dylib`, or `codex-quota-guard.dll`).
 3. Merge [config.example.yaml](config.example.yaml) into the existing CPA configuration; preserve other plugins and settings.
 4. Reload the configuration, or restart CPA if required by the installed version. Confirm this plugin is listed and enabled in CPAMC.
 
@@ -58,9 +58,9 @@ go build -buildvcs=false -trimpath -buildmode=c-shared -o build/codex-quota-guar
 python3 tests/abi_smoke.py build/codex-quota-guard.so
 ```
 
-Go 1.24+, a matching C compiler, and Python 3 for the ABI smoke test are required. The only Go dependency is `gopkg.in/yaml.v3`; minimal ABI payload types are defined locally rather than importing the entire CPA server. CI builds in `golang:1.26.10-bookworm` and publishes the binary, a store-compatible Linux amd64 zip, and their SHA-256 checksums on version tags.
+Go 1.24+, a matching C compiler, and Python 3 for the ABI smoke test are required. The only Go dependency is `gopkg.in/yaml.v3`; minimal ABI payload types are defined locally rather than importing the entire CPA server. CI uses Go 1.26.10 with Debian Bookworm on Linux, native macOS runners, and LLVM-MinGW for Windows. It runs the ABI smoke test on Linux and macOS and checks the exported entry point on Windows. Version tags matching the plugin version publish six single-library ZIPs and `checksums.txt`.
 
-To remove the plugin, disable `plugins.configs.codex-quota-guard.enabled` and reload CPA. After the host unloads it, the `.so` may be removed. No credential-file cleanup is needed.
+To remove the plugin, disable `plugins.configs.codex-quota-guard.enabled` and reload CPA. After the host unloads it, the library may be removed. No credential-file cleanup is needed.
 
 ## Provenance
 
